@@ -37,11 +37,14 @@
           <button id="move-marker" type="button">표시 위치 지정</button>
           <button id="move-underline" type="button">밑줄 지정</button>
           <button id="clear-underline" type="button">밑줄 지우기</button>
-          <label>선택 문제 판정 <select id="verdict"><option value="correct">정답</option><option value="incorrect">오답</option><option value="uncertain">판정 보류</option></select></label>
-          <label>간단한 오답 평가 <input id="evaluation" maxlength="12" placeholder="예: 계산 실수"></label>
         </div>
       </div>
+    </section>
+
+    <section class="solutions-panel">
       <div class="solutions-panel"><h2>문제와 풀이</h2><p class="hint">문제를 클릭하여 선택하세요.</p><div id="solutions"></div></div>
+        <label>선택 문제 판정 <select id="verdict"><option value="correct">정답</option><option value="incorrect">오답</option><option value="uncertain">판정 보류</option></select></label>
+        <label>간단한 오답 평가 <input id="evaluation" maxlength="12" placeholder="예: 계산 실수"></label>
     </section>
   </main>
 </body>

@@ -336,7 +336,7 @@ async function downloadPdf() {
   } catch (error) { fail(error); } finally { setBusy(false); }
 }
 document.addEventListener("DOMContentLoaded", () => {
-  try { assertLibraries(); pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js"; }
+  try { assertLibraries(); pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; }
   catch (error) { fail(error); }
   updateControls();
   $("files").addEventListener("change", (event) => { const files = [...event.target.files]; event.target.value = ""; if (files.length) selectFiles(files); });
