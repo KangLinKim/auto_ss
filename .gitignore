@@ -1,0 +1,11 @@
+tmp/
+.env
+firebase_key.json
+.venv/
+__pycache__/
+build/
+dist/
+public/
+test_*
+main.py
+tests/

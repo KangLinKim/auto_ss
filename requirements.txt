@@ -1,0 +1,9 @@
+google-genai
+firebase-admin
+python-dotenv
+Pillow
+PyMuPDF
+pydantic
+pyinstaller
+tkinterdnd2
+matplotlib

@@ -1,0 +1,30 @@
+:root { font-family: "Malgun Gothic", system-ui, sans-serif; color: #203047; background: #f3f6fa; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { padding: 18px 24px; background: #163756; color: white; }
+h1 { margin: 0; font-size: 1.4rem; }
+header p { margin: 5px 0 0; font-size: .9rem; }
+main { padding: 16px; max-width: 1800px; margin: auto; display: flex; flex-direction: column; gap: 14px; }
+.settings, .actions, .page-panel, .solutions-panel { background: white; border: 1px solid #d5dee8; border-radius: 8px; padding: 14px; }
+.settings, .page-fields, .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; font-weight: 600; }
+input, select, button { font: inherit; border: 1px solid #aebdcb; border-radius: 5px; padding: 7px; }
+button { cursor: pointer; background: #eff5fb; color: #163756; }
+button:disabled { opacity: .5; cursor: default; }
+.drop { flex: 1 1 100%; padding: 12px; border: 2px dashed #8ca9c3; border-radius: 6px; background: #f7fbff; }
+.drop.dragging { background: #dceeff; }
+.review { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); gap: 14px; }
+.canvas-wrap { margin: 12px 0; height: min(72vh, 900px); overflow: auto; background: #e6ebf0; text-align: center; }
+canvas { display: block; max-width: 100%; height: auto; margin: auto; cursor: crosshair; }
+.toolbar { align-items: center; }
+.solutions-panel { max-height: 85vh; overflow: auto; }
+.solutions-panel h2 { margin: 0; font-size: 1.1rem; }
+.hint { color: #63758a; font-size: .85rem; }
+.problem { padding: 12px; margin: 8px 0; border: 1px solid #d8e1e9; border-radius: 5px; cursor: pointer; overflow-x: auto; }
+.problem.selected { background: #edf5ff; border-color: #4a80ba; }
+.problem h3 { margin: 0 0 10px; font-size: 1rem; }
+.problem p { margin: .4em 0; }
+.solution-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.error-detail { margin-top: 12px; }
+#status { margin-bottom: 0; }
+@media (max-width: 850px) { .review { grid-template-columns: 1fr; } .solutions-panel { max-height: 50vh; } }
