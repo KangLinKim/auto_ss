@@ -13,11 +13,17 @@ button { cursor: pointer; background: #eff5fb; color: #163756; }
 button:disabled { opacity: .5; cursor: default; }
 .drop { flex: 1 1 100%; padding: 12px; border: 2px dashed #8ca9c3; border-radius: 6px; background: #f7fbff; }
 .drop.dragging { background: #dceeff; }
-.review { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); gap: 14px; }
+.page-previews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .canvas-wrap { margin: 12px 0; height: min(72vh, 900px); overflow: auto; background: #e6ebf0; text-align: center; }
+.canvas-wrap[hidden] { display: none; }
+.canvas-wrap.active { outline: 2px solid #4a80ba; }
 canvas { display: block; max-width: 100%; height: auto; margin: auto; cursor: crosshair; }
 .toolbar { align-items: center; }
-.solutions-panel { max-height: 85vh; overflow: auto; }
+.solutions-panel { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1fr); gap: 14px; max-height: 85vh; }
+.solutions-content { min-height: 0; overflow: auto; }
+.solution-controls { display: flex; flex-direction: column; gap: 12px; }
+.solution-controls label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px; }
+.solution-controls input, .solution-controls select { width: 100%; min-width: 0; }
 .solutions-panel h2 { margin: 0; font-size: 1.1rem; }
 .hint { color: #63758a; font-size: .85rem; }
 .problem { padding: 12px; margin: 8px 0; border: 1px solid #d8e1e9; border-radius: 5px; cursor: pointer; overflow-x: auto; }
@@ -27,4 +33,4 @@ canvas { display: block; max-width: 100%; height: auto; margin: auto; cursor: cr
 .solution-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .error-detail { margin-top: 12px; }
 #status { margin-bottom: 0; }
-@media (max-width: 850px) { .review { grid-template-columns: 1fr; } .solutions-panel { max-height: 50vh; } }
+@media (max-width: 850px) { .solutions-panel { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; max-height: 50vh; } }

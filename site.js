@@ -13,6 +13,7 @@ error_detail에는 어느 부분이 왜 틀렸는지 풀이 영역에 보여줄 
 논리적으로 풀이가 이어지지 않으면 incorrect에 포함하고, evaluation을 "AI 사용 의심"으로 표시하세요.
 정답이나 판단이 불확실한 경우 evaluation과 error_detail은 빈 문자열로 두세요.
 marker는 문제 번호 중심의 O/X 위치입니다. underline은 실제 틀린 수식 바로 아래 선의 시작점과 끝점입니다.
+밑줄이 기울어진 경우 왼쪽 아래에서 오른쪽 위 방향으로 지정하세요.
 오류 위치를 확신하지 못하거나 정답이면 underline은 null로 두세요. 좌표는 페이지 왼쪽 위가 (0,0), 오른쪽 아래가 (1,1)입니다.
 학생 이름이나 날짜가 보이지 않으면 빈 문자열을 쓰고, 없는 문제를 만들지 마세요.`;
 const schema = {
@@ -178,7 +179,13 @@ async function selectFiles(files) {
     state.files = selected;
     state.pages = []; state.index = 0; state.selected = 0; state.moving = ""; state.underlineStart = null; state.revision++;
     $("solutions").replaceChildren();
-    $("page").getContext("2d").clearRect(0, 0, $("page").width, $("page").height);
+    for (const id of ["page", "page-next"]) {
+      const canvas = $(id);
+      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+    }
+    $("page-next-wrap").hidden = true;
+    $("page-wrap").classList.remove("active");
+    $("page-next-wrap").classList.remove("active");
     $("page-label").textContent = "0 / 0";
     $("student").value = ""; $("date").value = "";
     updateControls();
@@ -226,8 +233,9 @@ async function drawPage(canvas, page) {
       if (p.underline) {
         ctx.strokeStyle = "red"; ctx.lineWidth = Math.max(2, canvas.width / 500);
         ctx.beginPath();
-        ctx.moveTo(p.underline.start.x * canvas.width, p.underline.start.y * canvas.height);
-        ctx.lineTo(p.underline.end.x * canvas.width, p.underline.end.y * canvas.height);
+        const { start, end } = p.underline;
+        ctx.moveTo(Math.min(start.x, end.x) * canvas.width, Math.max(start.y, end.y) * canvas.height);
+        ctx.lineTo(Math.max(start.x, end.x) * canvas.width, Math.min(start.y, end.y) * canvas.height);
         ctx.stroke();
       }
       if (p.evaluation.trim()) {
@@ -254,16 +262,25 @@ async function drawPage(canvas, page) {
 function plainText(value) { return value.replace(/\\n/g, "\n"); }
 async function renderCurrent() {
   const revision = ++state.revision;
-  const page = state.pages[state.index];
-  const buffer = document.createElement("canvas");
-  await drawPage(buffer, page);
+  const start = Math.floor(state.index / 2) * 2;
+  const visible = state.pages.slice(start, start + 2);
+  const buffers = await Promise.all(visible.map(async (page) => {
+    const buffer = document.createElement("canvas");
+    await drawPage(buffer, page);
+    return buffer;
+  }));
   if (revision !== state.revision) return;
-  const canvas = $("page");
-  canvas.width = buffer.width; canvas.height = buffer.height;
-  canvas.getContext("2d").drawImage(buffer, 0, 0);
+  buffers.forEach((buffer, index) => {
+    const canvas = $(index === 0 ? "page" : "page-next");
+    canvas.width = buffer.width; canvas.height = buffer.height;
+    canvas.getContext("2d").drawImage(buffer, 0, 0);
+  });
 }
 function showPage() {
   const page = state.pages[state.index];
+  $("page-next-wrap").hidden = Math.floor(state.index / 2) * 2 + 1 >= state.pages.length;
+  $("page-wrap").classList.toggle("active", state.index % 2 === 0);
+  $("page-next-wrap").classList.toggle("active", state.index % 2 === 1);
   $("student").value = page.analysis.student; $("date").value = page.analysis.date;
   $("page-label").textContent = `${state.index + 1} / ${state.pages.length}`;
   state.selected = Math.min(state.selected, Math.max(0, page.analysis.problems.length - 1));
@@ -352,7 +369,14 @@ document.addEventListener("DOMContentLoaded", () => {
   $("move-marker").addEventListener("click", () => { state.moving = "marker"; state.underlineStart = null; status("이미지에서 표시의 중심을 클릭하세요."); });
   $("move-underline").addEventListener("click", () => { state.moving = "underline"; state.underlineStart = null; status("밑줄의 시작점과 끝점을 차례로 클릭하세요."); });
   $("clear-underline").addEventListener("click", () => { state.pages[state.index].analysis.problems[state.selected].underline = null; state.moving = ""; state.underlineStart = null; renderCurrent().catch(fail); status("밑줄을 지웠습니다."); });
-  $("page").addEventListener("click", (event) => {
+  function clickPage(event, offset) {
+    if (state.busy || !state.pages.length) return;
+    const index = Math.floor(state.index / 2) * 2 + offset;
+    if (index >= state.pages.length) return;
+    if (index !== state.index) {
+      savePageFields(); state.index = index; state.selected = 0; state.moving = ""; state.underlineStart = null; showPage();
+      return;
+    }
     if (!state.moving || state.busy) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const point = {
@@ -366,6 +390,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (state.moving === "underline") problem.underline = { start: state.underlineStart, end: point };
     else problem.marker = point;
     state.moving = ""; state.underlineStart = null; renderCurrent().catch(fail); status("위치를 적용했습니다.");
-  });
+  }
+  $("page").addEventListener("click", (event) => clickPage(event, 0));
+  $("page-next").addEventListener("click", (event) => clickPage(event, 1));
   $("download").addEventListener("click", downloadPdf);
 });
